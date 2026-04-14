@@ -1,0 +1,143 @@
+<div class="container">
+  <header class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestión de Pacientes</h2>
+    <button class="btn btn-danger" (click)="logout()">Cerrar Sesión</button>
+  </header>
+
+  <!-- Formulario de pacientes -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h3>{{ editingId ? 'Editar Paciente' : 'Nuevo Paciente' }}</h3>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="pacienteForm" (ngSubmit)="onSubmit()">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control" formControlName="nombre"
+                   [class.is-invalid]="pacienteForm.get('nombre')?.invalid && pacienteForm.get('nombre')?.touched">
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('nombre')?.errors?.['required']">
+              El nombre es requerido
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('nombre')?.errors?.['minlength']">
+              Mínimo 3 caracteres
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('nombre')?.errors?.['maxlength']">
+              Máximo 80 caracteres
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('nombre')?.errors?.['pattern']">
+              Solo letras permitidas
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Apellidos *</label>
+            <input type="text" class="form-control" formControlName="apellidos"
+                   [class.is-invalid]="pacienteForm.get('apellidos')?.invalid && pacienteForm.get('apellidos')?.touched">
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('apellidos')?.errors?.['required']">
+              Los apellidos son requeridos
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('apellidos')?.errors?.['minlength']">
+              Mínimo 3 caracteres
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('apellidos')?.errors?.['maxlength']">
+              Máximo 200 caracteres
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('apellidos')?.errors?.['pattern']">
+              Solo letras permitidas
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Fecha de Nacimiento *</label>
+            <input type="date" class="form-control" formControlName="fechaNacimiento"
+                   [class.is-invalid]="pacienteForm.get('fechaNacimiento')?.invalid && pacienteForm.get('fechaNacimiento')?.touched">
+            <div class="invalid-feedback">
+              La fecha de nacimiento es requerida
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Correo Electrónico *</label>
+            <input type="email" class="form-control" formControlName="correoElectronico"
+                   [class.is-invalid]="pacienteForm.get('correoElectronico')?.invalid && pacienteForm.get('correoElectronico')?.touched"
+                   (input)="isValidEmail(pacienteForm.get('correoElectronico')?.value)">
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('correoElectronico')?.errors?.['required']">
+              El correo es requerido
+            </div>
+            <div class="invalid-feedback" *ngIf="pacienteForm.get('correoElectronico')?.errors?.['email']">
+              Ingrese un correo válido
+            </div>
+            <small class="text-muted">
+              <span [class.text-danger]="!isValidEmail(pacienteForm.get('correoElectronico')?.value)" 
+                    [class.text-success]="isValidEmail(pacienteForm.get('correoElectronico')?.value)">
+                {{ isValidEmail(pacienteForm.get('correoElectronico')?.value) ? '✓ Email válido' : '✗ Email no válido' }}
+              </span>
+            </small>
+          </div>
+
+          <div class="col-12 mb-3">
+            <label class="form-label">Domicilio *</label>
+            <textarea class="form-control" formControlName="domicilio" rows="2"
+                      [class.is-invalid]="pacienteForm.get('domicilio')?.invalid && pacienteForm.get('domicilio')?.touched"></textarea>
+            <div class="invalid-feedback">
+              El domicilio es requerido
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="pacienteForm.invalid">
+            {{ editingId ? 'Actualizar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" *ngIf="editingId" (click)="resetForm()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lista de pacientes -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Lista de Pacientes</h3>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Apellidos</th>
+              <th>Fecha Nacimiento</th>
+              <th>Email</th>
+              <th>Domicilio</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let paciente of pacientes">
+              <td>{{ paciente.nombre }}</td>
+              <td>{{ paciente.apellidos }}</td>
+              <td>{{ paciente.fechaNacimiento | date:'dd/MM/yyyy' }}</td>
+              <td>{{ paciente.correoElectronico }}</td>
+              <td>{{ paciente.domicilio }}</td>
+              <td>
+                <button class="btn btn-sm btn-warning me-2" (click)="editPaciente(paciente)">
+                  Editar
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deletePaciente(paciente.id)">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="pacientes.length === 0">
+              <td colspan="6" class="text-center">No hay pacientes registrados</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
